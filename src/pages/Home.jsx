@@ -17,7 +17,7 @@ import { useTimetable } from './Timetable.jsx'
 import { useAnnouncements } from './Announcements.jsx'
 import { useOpenReports } from './Reports.jsx'
 import { DdayStrip } from './Dday.jsx'
-import { PaperIcon, MegaphoneIcon, CalendarIcon, BellIcon } from '../components/Icons.jsx'
+import NowCard from '../components/NowCard.jsx'
 
 // 오후 1시 반이 지나면 석식부터 보여줌
 const defaultMeal = (list) => {
@@ -31,7 +31,6 @@ export default function Home() {
   const [avatarPath] = useMyAvatarPath(user.id, member.class_id)
   const avatarUrl = useChatUrls([avatarPath])
   const [assessments, setAssessments] = useState([])
-  const [notices, setNotices] = useState([])
   const [mealType, setMealType] = useState(null)
   const t = useToday()
   const meals = useMeals(t, t)
@@ -45,16 +44,11 @@ export default function Home() {
   const [classCalls, setClassCalls] = useState(null)
   // 끝낸 건 빼고 가까운 순서로 4개
   const soon = assessments.filter((a) => !done.has(a.id)).slice(0, 3)
-  // 사흘 안에 올라온 통신문 수
-  const newNotices = notices.filter((n) => Date.now() - new Date(n.created_at) < 3 * 86400_000).length
 
   useEffect(() => {
     supabase.from('assessments').select('*')
       .eq('class_id', member.class_id).gte('due_date', t).order('due_date').order('subject').limit(20)
       .then(({ data }) => setAssessments(data ?? []))
-    supabase.from('notices').select('id, title, created_at, due_date')
-      .eq('class_id', member.class_id).order('created_at', { ascending: false }).limit(3)
-      .then(({ data }) => setNotices(data ?? []))
     if (canPost) {
       supabase.from('admin_calls').select('id', { count: 'exact', head: true })
         .eq('class_id', member.class_id).gte('created_at', `${t}T00:00:00+09:00`)
@@ -66,28 +60,18 @@ export default function Home() {
 
   return (
     <div className="page">
-      <header className="hero">
-        <div className="hero-top">
-          <div>
-            <p className="hero-date">{formatDate(t)}</p>
-            <h1 className="hero-class">{member.classes.name}</h1>
-            {member.classes.school_name && <p className="hero-school">{member.classes.school_name}</p>}
-          </div>
-          <div className="masthead-actions">
-            {isTeacher && <Link className="hero-btn" to="/class">반 관리</Link>}
-            <Link to="/account" className="masthead-avatar" aria-label="내 계정">
-              <Avatar url={avatarUrl(avatarPath)} name={member.display_name} size={40} />
-            </Link>
-          </div>
+      <header className="home-head">
+        <div>
+          <p className="home-date">{formatDate(t)}</p>
+          <h1 className="home-class">{member.classes.name}</h1>
+          {member.classes.school_name && <p className="home-school">{member.classes.school_name}</p>}
         </div>
-        <Link to="/timetable" className="hero-tt" aria-label="오늘 시간표, 눌러서 이번 주 보기">
-          {timetable.data.length
-            ? [...timetable.data].sort((a, b) => a.period - b.period).map((r) => (
-              <span key={r.period}><b>{r.period}</b>{r.subject}</span>
-            ))
-            : <span className="hero-tt-empty">{timetable.loading ? '시간표 불러오는 중…' : '오늘은 수업이 없어요 · 이번 주 시간표 보기'}</span>}
+        <Link to="/account" className="masthead-avatar" aria-label="내 계정">
+          <Avatar url={avatarUrl(avatarPath)} name={member.display_name} size={40} />
         </Link>
       </header>
+
+      <NowCard timetable={timetable} empty={!timetable.ready ? '시간표를 보려면 반 관리에서 학년과 반 번호를 정해 주세요.' : undefined} />
 
       {recent && (
         <Link to="/announcements" className="home-announce">
@@ -141,13 +125,6 @@ export default function Home() {
           : <p className="empty">{assessments.length ? '다가오는 수행평가를 다 끝냈어요.' : '다가오는 수행평가가 없어요.'}</p>}
         <PushToggle compact />
       </section>
-
-      <nav className="quick" aria-label="바로가기">
-        <Link to="/notices" className="q-sky"><span className="quick-icon"><PaperIcon /></span>통신문{newNotices > 0 && <span className="badge">{newNotices}</span>}</Link>
-        <Link to="/announcements" className="q-sun"><span className="quick-icon"><MegaphoneIcon /></span>공지</Link>
-        <Link to="/dday" className="q-mint"><span className="quick-icon"><CalendarIcon /></span>일정</Link>
-        <Link to="/calls" className="q-lilac"><span className="quick-icon"><BellIcon /></span>호출</Link>
-      </nav>
 
       <InstallHint />
       <NeisCredit what="급식·시간표·학사일정" />

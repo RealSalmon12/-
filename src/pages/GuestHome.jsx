@@ -8,6 +8,7 @@ import { useTimetable } from './Timetable.jsx'
 import { useNeis } from '../neis.js'
 import Tray from '../components/Tray.jsx'
 import NeisCredit from '../components/NeisCredit.jsx'
+import NowCard from '../components/NowCard.jsx'
 
 // 게스트 홈: 오늘 시간표, 급식, 학사일정 + 로그인 안내
 export default function GuestHome() {
@@ -23,23 +24,16 @@ export default function GuestHome() {
 
   return (
     <div className="page">
-      <header className="hero">
-        <div className="hero-top">
-          <div>
-            <p className="hero-date">{formatDate(t)}</p>
-            <h1 className="hero-class">{member.classes.name}</h1>
-            <p className="hero-school">{member.classes.school_name}</p>
-          </div>
-          <button className="hero-btn" onClick={endGuest}>학교 바꾸기</button>
+      <header className="home-head">
+        <div>
+          <p className="home-date">{formatDate(t)}</p>
+          <h1 className="home-class">{member.classes.name}</h1>
+          <p className="home-school">{member.classes.school_name}</p>
         </div>
-        <Link to="/timetable" className="hero-tt">
-          {timetable.data.length
-            ? [...timetable.data].sort((a, b) => a.period - b.period).map((r) => (
-              <span key={r.period}><b>{r.period}</b>{r.subject}</span>
-            ))
-            : <span className="hero-tt-empty">{timetable.loading ? '시간표 불러오는 중…' : timetable.error || '오늘은 수업이 없어요 · 이번 주 시간표 보기'}</span>}
-        </Link>
+        <button className="hero-btn" onClick={endGuest}>학교 바꾸기</button>
       </header>
+
+      <NowCard timetable={timetable} />
 
       <section className="section">
         <div className="section-head">

@@ -40,3 +40,15 @@ export const CalendarIcon = () => (
 export const ChevronIcon = () => (
   <svg {...base} width="18" height="18"><path d="m9 6 6 6-6 6" /></svg>
 )
+export const MoreIcon = () => (
+  <svg {...base}><circle cx="5.5" cy="12" r="1.3" /><circle cx="12" cy="12" r="1.3" /><circle cx="18.5" cy="12" r="1.3" /></svg>
+)
+export const GearIcon = () => (
+  <svg {...base}><circle cx="12" cy="12" r="3" /><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8" /></svg>
+)
+export const FlagIcon = () => (
+  <svg {...base}><path d="M6 21V4M6 4h11l-2 4 2 4H6" /></svg>
+)
+export const UsersIcon = () => (
+  <svg {...base}><circle cx="9" cy="8.5" r="3.5" /><path d="M3 20a6 6 0 0 1 12 0M16 5.5a3.5 3.5 0 0 1 0 6.5M21 20a6 6 0 0 0-3.5-5.4" /></svg>
+)

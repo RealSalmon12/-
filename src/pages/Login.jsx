@@ -24,13 +24,13 @@ export default function Login() {
 
   return (
     <div className="login">
-      <img className="login-logo" src="/icon-192.png" alt="" />
-      <h1>BacoClass</h1>
-      <p className="login-sub">수행평가, 가정통신문, 급식과 시간표를<br />우리 반이 한곳에서 봐요.</p>
+      <img className="login-logo" src="/icon-192.png" alt="BacoClass" />
+      <h1>우리 반 수행평가,<br />급식, 시간표를<br />한곳에서</h1>
+      <p className="login-sub">선생님과 반장이 올리면<br />반 친구 모두에게 알림이 가요.</p>
       <div className="login-actions">
-        <button className="btn-google" onClick={signIn}><GoogleMark />Google 계정으로 시작하기</button>
-        <button className="btn-secondary" onClick={() => setGuest(true)}>로그인 없이 둘러보기</button>
-        <p className="login-note">둘러보기는 급식·시간표·학사일정만 볼 수 있어요 · <a href="/privacy.html">개인정보처리방침</a></p>
+        <button className="btn-google" onClick={signIn}><span className="g-mark"><GoogleMark /></span>Google로 시작하기</button>
+        <button className="btn-text guest-link" onClick={() => setGuest(true)}>로그인 없이 급식·시간표 보기</button>
+        <p className="login-note"><a href="/privacy.html">개인정보처리방침</a></p>
       </div>
     </div>
   )
